@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archolith-flex"
+version = "0.2.0"
+description = "OpenAI Flex-tier client: retry and backoff that waits out capacity, never double-bills, and accounts cost"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+authors = [{ name = "Archolith contributors" }]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Archolith/archolith-flex"
+
+[project.optional-dependencies]
+openai = ["openai>=1.40"]
+httpx = ["httpx>=0.25"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
