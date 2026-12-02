@@ -196,3 +196,14 @@ def test_charge_pending_skips_this_instances_call_in_flight(tmp_path):
     worker.join(5)
     [row] = rows(tmp_path / "ledger.json").values()
     assert row["state"] == "returned" and "charged_at_reservation" not in row
+
+
+def test_utc_ledger_needs_no_tz_database(tmp_path, monkeypatch):
+    # Counterexample: Windows without tzdata has no "UTC" key, and the default ledger failed to open.
+    def missing(key):
+        raise ledger_module.ZoneInfoNotFoundError(key)
+    monkeypatch.setattr(ledger_module, "ZoneInfo", missing)
+    led = SpendLedger(tmp_path / "ledger.json")
+    assert str(led.zone) == "UTC"
+    with pytest.raises(ValueError, match="tzdata"):
+        SpendLedger(tmp_path / "other.json", tz="America/Chicago")

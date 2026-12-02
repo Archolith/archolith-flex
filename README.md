@@ -167,6 +167,9 @@ so keep the ledger inside.
 
 ### `SpendLedger(path, daily_limit_usd=None, run_limit_usd=None, tz="UTC", ...)`
 
+`tz` sets where a day starts. UTC works everywhere; a named zone such as `"America/Chicago"` needs the
+system time zone database, which Windows lacks without `pip install tzdata`.
+
 `send(request, sender, rates)` does five things:
 
 1. Reserves a worst-case cost before the call, under a cross-process file lock and a thread lock.

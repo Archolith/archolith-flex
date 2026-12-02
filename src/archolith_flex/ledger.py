@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 from collections.abc import Mapping
 from typing import Callable
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .cache import atomic_json, exclusive_lock, request_key
 from .client import served_tier
@@ -26,6 +26,18 @@ from .cost import Rates, reservation_usd, settle_cost_usd, usage_from_response
 from .client import uncertain_attempts
 from .errors import outcome_of
 from .exceptions import NotSent, UnrecordedResponse
+
+_UTC_NAMES = frozenset({"UTC", "Etc/UTC", "Z"})
+
+
+def _zone(tz: str) -> dt.tzinfo:
+    """The ledger's day zone. UTC needs no tz database; a named zone does (on Windows: `pip install tzdata`)."""
+    if tz in _UTC_NAMES:
+        return dt.timezone.utc
+    try:
+        return ZoneInfo(tz)
+    except ZoneInfoNotFoundError as error:
+        raise ValueError(f"unknown time zone {tz!r}; on Windows, named zones need `pip install tzdata`") from error
 
 
 class OutcomeUnresolved(NotSent):
@@ -100,7 +112,7 @@ class SpendLedger:
                 raise ValueError("Limits must be positive or None")
         self.path = Path(path)
         self.daily_limit_usd, self.run_limit_usd = daily_limit_usd, run_limit_usd
-        self.zone = ZoneInfo(tz)
+        self.zone = _zone(tz)
         self.max_request_bytes = max_request_bytes
         self.default_output_tokens = default_output_tokens
         self.extra_input_tokens = extra_input_tokens
